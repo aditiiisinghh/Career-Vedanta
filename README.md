@@ -149,6 +149,9 @@ Runs on:
 Contributions are welcome!
 Feel free to fork the repository and submit a pull request.
 
+Run the application-controller regression tests from `backend/` with
+`npm test`. The tests use mocked database calls and do not require MongoDB.
+
 ---
 
 

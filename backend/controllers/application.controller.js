@@ -42,7 +42,7 @@ export const applyJob = async (req, res) => {
             success:true
         })
     } catch (error) {
-        console.log(error);
+        return res.status(500).json({ message: "Could not submit application.", success: false });
     }
 };
 export const getAppliedJobs = async (req,res) => {
@@ -67,7 +67,7 @@ export const getAppliedJobs = async (req,res) => {
             success:true
         })
     } catch (error) {
-        console.log(error);
+        return res.status(500).json({ message: "Could not load applications.", success: false });
     }
 }
 // admin dekhega kitna user ne apply kiya hai
@@ -89,19 +89,19 @@ export const getApplicants = async (req,res) => {
         };
         return res.status(200).json({
             job, 
-            succees:true
+            success:true
         });
     } catch (error) {
-        console.log(error);
+        return res.status(500).json({ message: "Could not load applicants.", success: false });
     }
 }
 export const updateStatus = async (req,res) => {
     try {
         const {status} = req.body;
         const applicationId = req.params.id;
-        if(!status){
+        if(typeof status !== 'string' || !['pending', 'accepted', 'rejected'].includes(status.toLowerCase())){
             return res.status(400).json({
-                message:'status is required',
+                message:'Status must be pending, accepted, or rejected.',
                 success:false
             })
         };
@@ -125,6 +125,6 @@ export const updateStatus = async (req,res) => {
         });
 
     } catch (error) {
-        console.log(error);
+        return res.status(500).json({ message: "Could not update application status.", success: false });
     }
 }
