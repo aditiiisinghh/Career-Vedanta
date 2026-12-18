@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from 'react'
+import React from 'react'
+import { matchesJobQuery } from '../lib/jobSearch.js'
 import FilterCard from './FilterCard'
 import Job from './Job';
 import { useSelector } from 'react-redux';
@@ -7,32 +8,7 @@ import { Search } from 'lucide-react';
 
 const Jobs = () => {
     const { allJobs, searchedQuery } = useSelector(store => store.job);
-    const [filterJobs, setFilterJobs] = useState(allJobs);
-
-    useEffect(() => {
-        if (searchedQuery) {
-            const query = searchedQuery.toLowerCase().trim();
-            const filtered = allJobs.filter((job) => {
-                if (query === "0-5 lpa") return job.salary >= 0 && job.salary <= 5;
-                if (query === "5-10 lpa") return job.salary > 5 && job.salary <= 10;
-                if (query === "10+ lpa") return job.salary > 10;
-                if (["delhi ncr", "bangalore", "hyderabad", "pune", "mumbai"].includes(query))
-                    return job.location?.toLowerCase().includes(query);
-                if (["frontend developer", "backend developer", "fullstack developer"].includes(query))
-                    return job.title?.toLowerCase().includes(query);
-                const words = query.split(/\s+/).filter(Boolean);
-                return words.some(word =>
-                    job.title?.toLowerCase().includes(word) ||
-                    job.description?.toLowerCase().includes(word) ||
-                    job.location?.toLowerCase().includes(word) ||
-                    job.company?.name?.toLowerCase().includes(word)
-                );
-            });
-            setFilterJobs(filtered);
-        } else {
-            setFilterJobs(allJobs);
-        }
-    }, [allJobs, searchedQuery]);
+    const filterJobs = allJobs.filter(job => matchesJobQuery(job, searchedQuery));
 
     return (
         <div className='min-h-screen bg-gray-50/50'>

@@ -1,4 +1,5 @@
 import React from "react";
+import { matchesJobQuery } from "../lib/jobSearch.js";
 import { useSelector } from "react-redux";
 import Job from "./Job";
 import { Search } from "lucide-react";
@@ -7,24 +8,7 @@ const Browse = () => {
     const allJobs = useSelector((store) => store.job.allJobs);
     const searchedQuery = useSelector((store) => store.job.searchedQuery);
 
-    const filteredJobs = allJobs?.filter((job) => {
-        if (!searchedQuery) return true;
-        const query = searchedQuery.toLowerCase().trim();
-        if (query === "0-5 lpa") return job.salary >= 0 && job.salary <= 5;
-        if (query === "5-10 lpa") return job.salary > 5 && job.salary <= 10;
-        if (query === "10+ lpa") return job.salary > 10;
-        if (["delhi ncr", "bangalore", "hyderabad", "pune", "mumbai"].includes(query))
-            return job.location?.toLowerCase().includes(query);
-        if (["frontend developer", "backend developer", "fullstack developer"].includes(query))
-            return job.title?.toLowerCase().includes(query);
-        const words = query.split(/\s+/).filter(Boolean);
-        return words.some(word =>
-            job.title?.toLowerCase().includes(word) ||
-            job.description?.toLowerCase().includes(word) ||
-            job.location?.toLowerCase().includes(word) ||
-            job.company?.name?.toLowerCase().includes(word)
-        );
-    });
+    const filteredJobs = allJobs.filter(job => matchesJobQuery(job, searchedQuery));
 
     return (
         <div className='min-h-screen bg-gray-50/50'>
